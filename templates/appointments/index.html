@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}My Appointments - MediBook{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="h3">My Appointments</h1>
+            <p class="text-muted">Manage your medical appointments</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            {% if not current_user.is_doctor %}
+            <a href="{{ url_for('doctors.index') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Book New Appointment
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Status Filter -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label for="status" class="form-label">Filter by Status</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="">All Appointments</option>
+                                <option value="pending" {{ 'selected' if status_filter=='pending' else '' }}>Pending
+                                </option>
+                                <option value="confirmed" {{ 'selected' if status_filter=='confirmed' else '' }}>
+                                    Confirmed</option>
+                                <option value="completed" {{ 'selected' if status_filter=='completed' else '' }}>
+                                    Completed</option>
+                                <option value="cancelled" {{ 'selected' if status_filter=='cancelled' else '' }}>
+                                    Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-outline-primary">
+                                <i class="fas fa-filter me-2"></i>Filter
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointments List -->
+    {% if appointments.items %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    {% if current_user.is_doctor %}
+                                    <th>Patient</th>
+                                    {% else %}
+                                    <th>Doctor</th>
+                                    {% endif %}
+                                    <th>Date & Time</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in appointments.items %}
+                                <tr>
+                                    <td>
+                                        {% if current_user.is_doctor %}
+                                        <div>
+                                            <strong>{{ appointment.patient.full_name }}</strong>
+                                            {% if appointment.patient.phone %}
+                                            <br><small class="text-muted">{{ appointment.patient.phone }}</small>
+                                            {% endif %}
+                                        </div>
+                                        {% else %}
+                                        <div>
+                                            <strong>Dr. {{ appointment.doctor.full_name }}</strong>
+                                            <br><small class="text-muted">{{
+                                                appointment.doctor.doctor_profile[0].specialty if
+                                                appointment.doctor.doctor_profile else 'General Medicine' }}</small>
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div>
+                                            {{ appointment.appointment_datetime.strftime('%b %d, %Y') }}
+                                            <br><small>{{ appointment.appointment_datetime.strftime('%I:%M %p')
+                                                }}</small>
+                                        </div>
+                                    </td>
+                                    <td>{{ appointment.reason or '-' }}</td>
+                                    <td>
+                                        <span
+                                            class="badge bg-{% if appointment.status == 'pending' %}warning{% elif appointment.status == 'confirmed' %}success{% elif appointment.status == 'completed' %}info{% else %}secondary{% endif %}">
+                                            {{ appointment.status.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('appointments.view', appointment_id=appointment.id) }}"
+                                                class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if current_user.is_doctor and appointment.status == 'pending' %}
+                                            <button class="btn btn-sm btn-success confirm-appointment"
+                                                data-appointment-id="{{ appointment.id }}">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            {% endif %}
+                                            {% if appointment.status not in ['cancelled', 'completed'] %}
+                                            <button class="btn btn-sm btn-danger cancel-appointment"
+                                                data-appointment-id="{{ appointment.id }}">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if appointments.pages > 1 %}
+    <div class="row mt-4">
+        <div class="col">
+            <nav aria-label="Appointments pagination">
+                <ul class="pagination justify-content-center">
+                    {% if appointments.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="{{ url_for('appointments.index', page=appointments.prev_num, status=status_filter) }}">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for page_num in appointments.iter_pages() %}
+                    {% if page_num %}
+                    {% if page_num != appointments.page %}
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="{{ url_for('appointments.index', page=page_num, status=status_filter) }}">{{ page_num
+                            }}</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if appointments.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="{{ url_for('appointments.index', page=appointments.next_num, status=status_filter) }}">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- No Appointments -->
+    <div class="row">
+        <div class="col">
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-day fa-4x text-muted mb-4"></i>
+                <h4>No appointments found</h4>
+                {% if not current_user.is_doctor %}
+                <p class="text-muted mb-4">You haven't booked any appointments yet.</p>
+                <a href="{{ url_for('doctors.index') }}" class="btn btn-primary btn-lg">Book Your First Appointment</a>
+                {% else %}
+                <p class="text-muted">No appointments scheduled.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function () {
+        // Confirm appointment functionality
+        $('.confirm-appointment').click(function () {
+            const appointmentId = $(this).data('appointment-id');
+
+            if (confirm('Confirm this appointment?')) {
+                $.post(`/appointments/${appointmentId}/confirm`)
+                    .done(function (data) {
+                        if (data.success) {
+                            location.reload();
+                        } else {
+                            alert('Error: ' + data.message);
+                        }
+                    })
+                    .fail(function () {
+                        alert('Error confirming appointment');
+                    });
+            }
+        });
+
+        // Cancel appointment functionality
+        $('.cancel-appointment').click(function () {
+            const appointmentId = $(this).data('appointment-id');
+
+            if (confirm('Cancel this appointment?')) {
+                $.post(`/appointments/${appointmentId}/cancel`)
+                    .done(function (data) {
+                        if (data.success) {
+                            location.reload();
+                        } else {
+                            alert('Error: ' + data.message);
+                        }
+                    })
+                    .fail(function () {
+                        alert('Error cancelling appointment');
+                    });
+            }
+        });
+    });
+</script>
+{% endblock %}

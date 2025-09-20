@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Register - MediBook{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-user-plus text-primary" style="font-size: 3rem;"></i>
+                        <h2 class="mt-3">Create Account</h2>
+                        <p class="text-muted">Join MediBook today</p>
+                    </div>
+
+                    <form method="POST" id="registerForm">
+                        <!-- User Type Selection -->
+                        <div class="mb-4">
+                            <label class="form-label">I am a:</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="user_type" id="patient"
+                                            value="patient" checked>
+                                        <label class="form-check-label" for="patient">
+                                            <i class="fas fa-user me-2"></i>Patient
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="user_type" id="doctor"
+                                            value="doctor">
+                                        <label class="form-check-label" for="doctor">
+                                            <i class="fas fa-user-md me-2"></i>Doctor
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Basic Information -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="first_name" class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="first_name" name="first_name" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="last_name" class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" id="last_name" name="last_name" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                            <div class="form-text" id="emailFeedback"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="password" name="password" required>
+                                    <div class="form-text">At least 6 characters</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="confirm_password" class="form-label">Confirm Password</label>
+                                    <input type="password" class="form-control" id="confirm_password"
+                                        name="confirm_password" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Doctor-specific fields -->
+                        <div id="doctorFields" style="display: none;">
+                            <hr>
+                            <h5 class="text-primary mb-3">Professional Information</h5>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="specialty" class="form-label">Medical Specialty</label>
+                                        <select class="form-select" id="specialty" name="specialty">
+                                            <option value="">Select Specialty</option>
+                                            <option value="General Medicine">General Medicine</option>
+                                            <option value="Cardiology">Cardiology</option>
+                                            <option value="Dermatology">Dermatology</option>
+                                            <option value="Neurology">Neurology</option>
+                                            <option value="Orthopedics">Orthopedics</option>
+                                            <option value="Pediatrics">Pediatrics</option>
+                                            <option value="Psychiatry">Psychiatry</option>
+                                            <option value="Surgery">Surgery</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="license_number" class="form-label">Medical License Number</label>
+                                        <input type="text" class="form-control" id="license_number"
+                                            name="license_number">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="experience_years" class="form-label">Years of Experience</label>
+                                        <input type="number" class="form-control" id="experience_years"
+                                            name="experience_years" min="0">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="consultation_fee" class="form-label">Consultation Fee ($)</label>
+                                        <input type="number" class="form-control" id="consultation_fee"
+                                            name="consultation_fee" min="0" step="0.01">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="education" class="form-label">Education & Qualifications</label>
+                                <textarea class="form-control" id="education" name="education" rows="2"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="bio" class="form-label">Professional Bio</label>
+                                <textarea class="form-control" id="bio" name="bio" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 mb-3">
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </button>
+                    </form>
+
+                    <div class="text-center">
+                        <p class="mb-0">Already have an account?
+                            <a href="{{ url_for('auth.login') }}" class="text-primary">Sign in here</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function () {
+        // Show/hide doctor fields based on user type
+        $('input[name="user_type"]').change(function () {
+            if ($(this).val() === 'doctor') {
+                $('#doctorFields').show();
+                $('#specialty, #license_number').prop('required', true);
+            } else {
+                $('#doctorFields').hide();
+                $('#specialty, #license_number').prop('required', false);
+            }
+        });
+
+        // Email availability check
+        let emailTimeout;
+        $('#email').on('input', function () {
+            clearTimeout(emailTimeout);
+            const email = $(this).val();
+
+            if (email.length > 0) {
+                emailTimeout = setTimeout(function () {
+                    $.get('/auth/check-email', { email: email })
+                        .done(function (data) {
+                            if (data.available) {
+                                $('#emailFeedback').text('✓ Email available').removeClass('text-danger').addClass('text-success');
+                            } else {
+                                $('#emailFeedback').text('✗ ' + data.message).removeClass('text-success').addClass('text-danger');
+                            }
+                        });
+                }, 500);
+            } else {
+                $('#emailFeedback').text('');
+            }
+        });
+
+        // Password confirmation validation
+        $('#confirm_password').on('input', function () {
+            const password = $('#password').val();
+            const confirm = $(this).val();
+
+            if (confirm.length > 0) {
+                if (password === confirm) {
+                    $(this).removeClass('is-invalid').addClass('is-valid');
+                } else {
+                    $(this).removeClass('is-valid').addClass('is-invalid');
+                }
+            } else {
+                $(this).removeClass('is-valid is-invalid');
+            }
+        });
+    });
+</script>
+{% endblock %}

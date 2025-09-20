@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment - MediBook{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Doctor Information -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="doctor-avatar mb-3">
+                        <i class="fas fa-user-md fa-4x text-primary"></i>
+                    </div>
+                    <h4>Dr. {{ doctor_user.full_name }}</h4>
+                    <p class="text-primary h5">{{ doctor_profile.specialty }}</p>
+
+                    {% if doctor_profile.experience_years %}
+                    <p class="text-muted">{{ doctor_profile.experience_years }} years experience</p>
+                    {% endif %}
+
+                    {% if doctor_profile.consultation_fee %}
+                    <p class="text-success fw-bold h5">${{ "%.0f"|format(doctor_profile.consultation_fee) }}
+                        consultation</p>
+                    {% endif %}
+
+                    {% if doctor_profile.bio %}
+                    <hr>
+                    <p class="text-muted small">{{ doctor_profile.bio }}</p>
+                    {% endif %}
+
+                    {% if doctor_profile.education %}
+                    <hr>
+                    <p class="small"><strong>Education:</strong><br>{{ doctor_profile.education }}</p>
+                    {% endif %}
+
+                    <div class="mt-3">
+                        <p class="small text-muted">
+                            <i class="fas fa-clock me-1"></i>
+                            Available {{ doctor_profile.start_time.strftime('%I:%M %p') }} -
+                            {{ doctor_profile.end_time.strftime('%I:%M %p') }}
+                        </p>
+                        <p class="small text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ doctor_profile.available_days.replace(',', ', ').title() }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Form -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-plus me-2"></i>
+                        Book Appointment with Dr. {{ doctor_user.full_name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="bookingForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="appointment_date" class="form-label">Appointment Date</label>
+                                <input type="date" class="form-control" id="appointment_date" name="appointment_date"
+                                    required>
+                                <div class="form-text">Please select a future date</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="appointment_time" class="form-label">Available Times</label>
+                                <select class="form-select" id="appointment_time" name="appointment_time" required
+                                    disabled>
+                                    <option value="">Select date first</option>
+                                </select>
+                                <div class="form-text">Available time slots will appear after selecting a date</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="reason" class="form-label">Reason for Visit</label>
+                            <textarea class="form-control" id="reason" name="reason" rows="3"
+                                placeholder="Please describe your symptoms or reason for the appointment..."></textarea>
+                            <div class="form-text">Optional: This helps the doctor prepare for your visit</div>
+                        </div>
+
+                        <!-- Booking Summary -->
+                        <div id="bookingSummary" class="alert alert-info" style="display: none;">
+                            <h6><i class="fas fa-info-circle me-2"></i>Appointment Summary</h6>
+                            <p class="mb-1"><strong>Doctor:</strong> Dr. {{ doctor_user.full_name }}</p>
+                            <p class="mb-1"><strong>Specialty:</strong> {{ doctor_profile.specialty }}</p>
+                            <p class="mb-1"><strong>Date:</strong> <span id="summaryDate">-</span></p>
+                            <p class="mb-1"><strong>Time:</strong> <span id="summaryTime">-</span></p>
+                            {% if doctor_profile.consultation_fee %}
+                            <p class="mb-0"><strong>Consultation Fee:</strong> ${{
+                                "%.0f"|format(doctor_profile.consultation_fee) }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-calendar-check me-2"></i>Book Appointment
+                            </button>
+                            <a href="{{ url_for('doctors.profile', doctor_id=doctor_user.id) }}"
+                                class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Profile
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Additional Information -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">Important Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Before Your Appointment</h6>
+                            <ul class="list-unstyled small">
+                                <li><i class="fas fa-check text-success me-2"></i>Arrive 15 minutes early</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Bring valid ID and insurance card</li>
+                                <li><i class="fas fa-check text-success me-2"></i>List current medications</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Prepare questions for the doctor</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Cancellation Policy</h6>
+                            <ul class="list-unstyled small">
+                                <li><i class="fas fa-info text-info me-2"></i>Cancel at least 24 hours in advance</li>
+                                <li><i class="fas fa-info text-info me-2"></i>Late cancellations may incur fees</li>
+                                <li><i class="fas fa-info text-info me-2"></i>You can reschedule through your dashboard
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function () {
+        const doctorId = {{ doctor_user.id | tojson
+    }};
+
+    // Set minimum date to tomorrow
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    $('#appointment_date').attr('min', tomorrow.toISOString().split('T')[0]);
+
+    // Load available times when date changes
+    $('#appointment_date').change(function () {
+        const selectedDate = $(this).val();
+        const timeSelect = $('#appointment_time');
+
+        if (!selectedDate) {
+            timeSelect.prop('disabled', true).html('<option value="">Select date first</option>');
+            return;
+        }
+
+        // Show loading
+        timeSelect.prop('disabled', true).html('<option value="">Loading...</option>');
+
+        // Fetch available slots
+        $.get('/appointments/available-slots/' + doctorId, { date: selectedDate })
+            .done(function (data) {
+                timeSelect.prop('disabled', false).empty();
+
+                if (data.slots && data.slots.length > 0) {
+                    timeSelect.append('<option value="">Select a time</option>');
+                    data.slots.forEach(function (slot) {
+                        const time12 = moment(slot, 'HH:mm').format('h:mm A');
+                        timeSelect.append(`<option value="${slot}">${time12}</option>`);
+                    });
+                } else {
+                    timeSelect.append('<option value="">No available slots</option>');
+                }
+            })
+            .fail(function () {
+                timeSelect.prop('disabled', false).html('<option value="">Error loading slots</option>');
+            });
+    });
+
+    // Update booking summary
+    function updateSummary() {
+        const date = $('#appointment_date').val();
+        const time = $('#appointment_time').val();
+
+        if (date && time) {
+            const formattedDate = moment(date).format('MMMM D, YYYY');
+            const formattedTime = moment(time, 'HH:mm').format('h:mm A');
+
+            $('#summaryDate').text(formattedDate);
+            $('#summaryTime').text(formattedTime);
+            $('#bookingSummary').show();
+        } else {
+            $('#bookingSummary').hide();
+        }
+    }
+
+    $('#appointment_date, #appointment_time').change(updateSummary);
+
+    // Handle form submission
+    $('#bookingForm').submit(function (e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const submitBtn = $(this).find('button[type="submit"]');
+
+        // Disable submit button and show loading
+        submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Booking...');
+
+        $.ajax({
+            url: '/appointments/book/' + doctorId,
+            method: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false
+        })
+            .done(function (data) {
+                if (data.success) {
+                    // Show success message
+                    const alertHtml = `
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>${data.message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+                    $('.container').prepend(alertHtml);
+
+                    // Redirect after a short delay
+                    setTimeout(function () {
+                        window.location.href = data.redirect || '/dashboard';
+                    }, 2000);
+                } else {
+                    throw new Error(data.message);
+                }
+            })
+            .fail(function (xhr) {
+                const response = xhr.responseJSON;
+                const message = response ? response.message : 'Error booking appointment';
+
+                const alertHtml = `
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+                $('.container').prepend(alertHtml);
+            })
+            .always(function () {
+                // Re-enable submit button
+                submitBtn.prop('disabled', false).html('<i class="fas fa-calendar-check me-2"></i>Book Appointment');
+            });
+    });
+});
+
+    // Add moment.js for date formatting
+    if (typeof moment === 'undefined') {
+        // Simple time formatting fallback
+        window.moment = function (time, format) {
+            if (format === 'HH:mm') {
+                const [hours, minutes] = time.split(':');
+                const hour12 = hours % 12 || 12;
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                return {
+                    format: function (format) {
+                        if (format === 'h:mm A') {
+                            return `${hour12}:${minutes} ${ampm}`;
+                        }
+                        return time;
+                    }
+                };
+            }
+            return {
+                format: function (format) {
+                    const date = new Date(time);
+                    if (format === 'MMMM D, YYYY') {
+                        return date.toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        });
+                    }
+                    return time;
+                }
+            };
+        };
+    }
+</script>
+{% endblock %}

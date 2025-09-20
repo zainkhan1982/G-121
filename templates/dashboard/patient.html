@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - MediBook{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h3">Welcome back, {{ current_user.full_name }}!</h1>
+            <p class="text-muted">Manage your health appointments and medical records</p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-search fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Find Doctors</h5>
+                    <p class="card-text">Search for healthcare professionals by specialty or location</p>
+                    <a href="{{ url_for('doctors.index') }}" class="btn btn-primary">Browse Doctors</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-calendar-plus fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Book Appointment</h5>
+                    <p class="card-text">Schedule a new appointment with your preferred doctor</p>
+                    <a href="{{ url_for('main.search') }}" class="btn btn-success">Book Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-history fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">Appointment History</h5>
+                    <p class="card-text">View your past and upcoming medical appointments</p>
+                    <a href="{{ url_for('appointments.index') }}" class="btn btn-info">View History</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Upcoming Appointments -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Upcoming Appointments</h5>
+                    <a href="{{ url_for('appointments.index') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_appointments %}
+                    <div class="list-group list-group-flush">
+                        {% for appointment in upcoming_appointments %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">Dr. {{ appointment.doctor.full_name }}</h6>
+                                <p class="mb-1 text-primary">{{ appointment.doctor.doctor_profile[0].specialty if
+                                    appointment.doctor.doctor_profile else 'General Medicine' }}</p>
+                                <p class="mb-1 text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {{ appointment.appointment_datetime.strftime('%B %d, %Y') }}
+                                    <i class="fas fa-clock ms-3 me-1"></i>
+                                    {{ appointment.appointment_datetime.strftime('%I:%M %p') }}
+                                </p>
+                                {% if appointment.reason %}
+                                <small class="text-muted">{{ appointment.reason }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span
+                                    class="badge bg-{{ 'warning' if appointment.status == 'pending' else 'success' }}">
+                                    {{ appointment.status.title() }}
+                                </span>
+                                <a href="{{ url_for('appointments.view', appointment_id=appointment.id) }}"
+                                    class="btn btn-sm btn-outline-primary">View</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-day fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No upcoming appointments</p>
+                        <a href="{{ url_for('doctors.index') }}" class="btn btn-primary">Book Your First Appointment</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity & Notifications -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Activity</h5>
+                    <a href="{{ url_for('main.notifications') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if notifications %}
+                    <div class="list-group list-group-flush">
+                        {% for notification in notifications %}
+                        <div class="list-group-item px-0 py-2">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-{{ 'info-circle' if notification.notification_type == 'info' else 'check-circle' }} 
+                                         text-{{ notification.notification_type }} me-2 mt-1"></i>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1 small">{{ notification.title }}</h6>
+                                    <p class="mb-1 small text-muted">{{ notification.message }}</p>
+                                    <small class="text-muted">{{ notification.created_at.strftime('%m/%d %I:%M %p')
+                                        }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-bell fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No recent activity</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Appointments -->
+    {% if past_appointments %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Recent Appointments</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Notes</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in past_appointments %}
+                                <tr>
+                                    <td>
+                                        <div>
+                                            <strong>Dr. {{ appointment.doctor.full_name }}</strong>
+                                            <br><small class="text-muted">{{
+                                                appointment.doctor.doctor_profile[0].specialty if
+                                                appointment.doctor.doctor_profile else 'General Medicine' }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            {{ appointment.appointment_datetime.strftime('%b %d, %Y') }}
+                                            <br><small>{{ appointment.appointment_datetime.strftime('%I:%M %p')
+                                                }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span
+                                            class="badge bg-{{ 'success' if appointment.status == 'completed' else 'secondary' }}">
+                                            {{ appointment.status.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if appointment.notes %}
+                                        <span data-bs-toggle="tooltip" title="{{ appointment.notes }}">
+                                            {{ appointment.notes[:30] }}{% if appointment.notes|length > 30 %}...{%
+                                            endif %}
+                                        </span>
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('appointments.view', appointment_id=appointment.id) }}"
+                                            class="btn btn-sm btn-outline-primary">View</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Favorite Doctors -->
+    {% if favorite_doctors %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Your Doctors</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for doctor_user, doctor_profile in favorite_doctors %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <div class="doctor-avatar mb-3">
+                                        <i class="fas fa-user-md"></i>
+                                    </div>
+                                    <h6 class="card-title">Dr. {{ doctor_user.full_name }}</h6>
+                                    <p class="text-primary small">{{ doctor_profile.specialty }}</p>
+                                    <div class="btn-group">
+                                        <a href="{{ url_for('doctors.profile', doctor_id=doctor_user.id) }}"
+                                            class="btn btn-sm btn-outline-primary">Profile</a>
+                                        <a href="{{ url_for('appointments.book', doctor_id=doctor_user.id) }}"
+                                            class="btn btn-sm btn-primary">Book</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
